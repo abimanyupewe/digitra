@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/analytics.dart';
 import 'api/simple.dart';
 
 import 'dart:async';
@@ -27,7 +28,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AppUsageResult dco_decode_app_usage_result(dynamic raw);
+
+  @protected
+  int dco_decode_i_32(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
+  List<AppUsageResult> dco_decode_list_app_usage_result(dynamic raw);
+
+  @protected
+  List<PeriodUsageResult> dco_decode_list_period_usage_result(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<SessionResult> dco_decode_list_session_result(dynamic raw);
+
+  @protected
+  List<UsageRecordInput> dco_decode_list_usage_record_input(dynamic raw);
+
+  @protected
+  PeriodUsageResult dco_decode_period_usage_result(dynamic raw);
+
+  @protected
+  SessionResult dco_decode_session_result(dynamic raw);
 
   @protected
   int dco_decode_u_8(dynamic raw);
@@ -36,10 +64,53 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void dco_decode_unit(dynamic raw);
 
   @protected
+  UsageAnalyticsResult dco_decode_usage_analytics_result(dynamic raw);
+
+  @protected
+  UsageRecordInput dco_decode_usage_record_input(dynamic raw);
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AppUsageResult sse_decode_app_usage_result(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  List<AppUsageResult> sse_decode_list_app_usage_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<PeriodUsageResult> sse_decode_list_period_usage_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<SessionResult> sse_decode_list_session_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<UsageRecordInput> sse_decode_list_usage_record_input(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PeriodUsageResult sse_decode_period_usage_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SessionResult sse_decode_session_result(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
@@ -48,7 +119,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
+  UsageAnalyticsResult sse_decode_usage_analytics_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  UsageRecordInput sse_decode_usage_record_input(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
@@ -57,10 +133,55 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_app_usage_result(
+    AppUsageResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_app_usage_result(
+    List<AppUsageResult> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_period_usage_result(
+    List<PeriodUsageResult> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_list_session_result(
+    List<SessionResult> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_usage_record_input(
+    List<UsageRecordInput> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_period_usage_result(
+    PeriodUsageResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_session_result(SessionResult self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);
@@ -69,7 +190,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_unit(void self, SseSerializer serializer);
 
   @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
+  void sse_encode_usage_analytics_result(
+    UsageAnalyticsResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_usage_record_input(
+    UsageRecordInput self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);

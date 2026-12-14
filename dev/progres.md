@@ -39,6 +39,10 @@
 | 2026-12-14 | Fase 2 | Menampilkan status Usage Access di Settings dan aksi buka pengaturan | `settings_page.dart`; widget test memeriksa label `Granted` | Selesai | — |
 | 2026-12-14 | Fase 2 | Menambah test permission dicabut saat aplikasi resume | Total 16 test lulus; layar Usage Access tampil dengan status revoked | Selesai | Simulasi lifecycle di widget test |
 | 2026-12-14 | Fase 2 | Menghapus wrapper spike `lib/platform/usage_permission_channel.dart` dan test lama; `AndroidUsageDataSource` menjadi satu-satunya kontrak kanal | Test datasource baru lulus | Selesai | Menghindari duplikasi kontrak |
+| 2026-12-14 | Fase 3 | Analytics core Rust: total union, ranking aplikasi, daily/weekly, session, validasi overlap/invalid/cross-midnight | `rust/src/api/analytics.rs`; 8 unit test Rust lulus | Selesai | Offset waktu tetap, DST belum ditangani |
+| 2026-12-14 | Fase 3 | Generate binding FRB untuk tipe analytics dan tambah kontrak/implementasi repository di Dart | `lib/src/rust/api/analytics.dart`, `analytics_repository_impl.dart`, entity `AnalyticsResult`/`SessionSummary` | Selesai | Codegen FRB 2.13 berhasil |
+| 2026-12-14 | Fase 3 | Persist summary harian/mingguan dan session secara idempoten; pipeline refresh koleksi → analytics | `usage_summaries`/`usage_sessions` dihapus lalu ditulis ulang tiap refresh; test repository lulus | Selesai | Data turunan, aman dibangun ulang |
+| 2026-12-14 | Fase 3 | Verifikasi gate: analyze bersih, test Dart dan Rust lulus | `flutter analyze` bersih; 17 test Dart + 8 test Rust lulus | Sedang | Build APK dan verifikasi device belum dijalankan |
 
 ## Progres per fase
 
@@ -47,7 +51,7 @@
 | Fase 0 — Keputusan & Spike | Sedang | 3/3 spike ter-build; runtime device tertunda | Keputusan tercatat; verifikasi di perangkat Android belum dilakukan |
 | Fase 1 — Fondasi & Shell | Selesai | Analyze bersih; 5 test lulus | Build APK diserahkan ke user |
 | Fase 2 — Onboarding & Data | Sedang | Analyze bersih; 16 test lulus; data device nyata belum diverifikasi | Build APK diserahkan ke user |
-| Fase 3 — Analytics Rust | Belum mulai | — | — |
+| Fase 3 — Analytics Rust | Sedang | Analyze bersih; 17 test Dart + 8 test Rust lulus; device belum diverifikasi | Build APK diserahkan ke user |
 | Fase 4 — Dashboard & List | Belum mulai | — | — |
 | Fase 5 — Riwayat & Data | Belum mulai | — | — |
 | Fase 6 — Stabilisasi MVP | Belum mulai | — | — |

@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1918914929;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1380024411;
 
 // Section: executor
 
@@ -47,6 +47,44 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__analytics__analyze_usage_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "analyze_usage",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_records =
+                <Vec<crate::api::analytics::UsageRecordInput>>::sse_decode(&mut deserializer);
+            let api_utc_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::analytics::analyze_usage(
+                        api_records,
+                        api_utc_offset_minutes,
+                    ))?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__simple__greet_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -122,6 +160,60 @@ impl SseDecode for String {
     }
 }
 
+impl SseDecode for crate::api::analytics::AppUsageResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_packageName = <String>::sse_decode(deserializer);
+        let mut var_totalSeconds = <i64>::sse_decode(deserializer);
+        return crate::api::analytics::AppUsageResult {
+            package_name: var_packageName,
+            total_seconds: var_totalSeconds,
+        };
+    }
+}
+
+impl SseDecode for i32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for Vec<crate::api::analytics::AppUsageResult> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::analytics::AppUsageResult>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::analytics::PeriodUsageResult> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::analytics::PeriodUsageResult>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -131,6 +223,64 @@ impl SseDecode for Vec<u8> {
             ans_.push(<u8>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::analytics::SessionResult> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::analytics::SessionResult>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::analytics::UsageRecordInput> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::analytics::UsageRecordInput>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for crate::api::analytics::PeriodUsageResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_periodStartMillis = <i64>::sse_decode(deserializer);
+        let mut var_periodEndMillis = <i64>::sse_decode(deserializer);
+        let mut var_totalSeconds = <i64>::sse_decode(deserializer);
+        return crate::api::analytics::PeriodUsageResult {
+            period_start_millis: var_periodStartMillis,
+            period_end_millis: var_periodEndMillis,
+            total_seconds: var_totalSeconds,
+        };
+    }
+}
+
+impl SseDecode for crate::api::analytics::SessionResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_packageName = <String>::sse_decode(deserializer);
+        let mut var_startMillis = <i64>::sse_decode(deserializer);
+        let mut var_endMillis = <i64>::sse_decode(deserializer);
+        let mut var_durationSeconds = <i64>::sse_decode(deserializer);
+        return crate::api::analytics::SessionResult {
+            package_name: var_packageName,
+            start_millis: var_startMillis,
+            end_millis: var_endMillis,
+            duration_seconds: var_durationSeconds,
+        };
     }
 }
 
@@ -146,10 +296,47 @@ impl SseDecode for () {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
-impl SseDecode for i32 {
+impl SseDecode for crate::api::analytics::UsageAnalyticsResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
+        let mut var_totalSeconds = <i64>::sse_decode(deserializer);
+        let mut var_appUsage =
+            <Vec<crate::api::analytics::AppUsageResult>>::sse_decode(deserializer);
+        let mut var_daily =
+            <Vec<crate::api::analytics::PeriodUsageResult>>::sse_decode(deserializer);
+        let mut var_weekly =
+            <Vec<crate::api::analytics::PeriodUsageResult>>::sse_decode(deserializer);
+        let mut var_sessions =
+            <Vec<crate::api::analytics::SessionResult>>::sse_decode(deserializer);
+        let mut var_sessionCount = <i64>::sse_decode(deserializer);
+        let mut var_totalSessionSeconds = <i64>::sse_decode(deserializer);
+        let mut var_averageSessionSeconds = <i64>::sse_decode(deserializer);
+        let mut var_longestSessionSeconds = <i64>::sse_decode(deserializer);
+        return crate::api::analytics::UsageAnalyticsResult {
+            total_seconds: var_totalSeconds,
+            app_usage: var_appUsage,
+            daily: var_daily,
+            weekly: var_weekly,
+            sessions: var_sessions,
+            session_count: var_sessionCount,
+            total_session_seconds: var_totalSessionSeconds,
+            average_session_seconds: var_averageSessionSeconds,
+            longest_session_seconds: var_longestSessionSeconds,
+        };
+    }
+}
+
+impl SseDecode for crate::api::analytics::UsageRecordInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_packageName = <String>::sse_decode(deserializer);
+        let mut var_startMillis = <i64>::sse_decode(deserializer);
+        let mut var_endMillis = <i64>::sse_decode(deserializer);
+        return crate::api::analytics::UsageRecordInput {
+            package_name: var_packageName,
+            start_millis: var_startMillis,
+            end_millis: var_endMillis,
+        };
     }
 }
 
@@ -169,7 +356,8 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        2 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+        1 => wire__crate__api__analytics__analyze_usage_impl(port, ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -182,17 +370,176 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::analytics::AppUsageResult {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.package_name.into_into_dart().into_dart(),
+            self.total_seconds.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::analytics::AppUsageResult
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::analytics::AppUsageResult>
+    for crate::api::analytics::AppUsageResult
+{
+    fn into_into_dart(self) -> crate::api::analytics::AppUsageResult {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::analytics::PeriodUsageResult {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.period_start_millis.into_into_dart().into_dart(),
+            self.period_end_millis.into_into_dart().into_dart(),
+            self.total_seconds.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::analytics::PeriodUsageResult
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::analytics::PeriodUsageResult>
+    for crate::api::analytics::PeriodUsageResult
+{
+    fn into_into_dart(self) -> crate::api::analytics::PeriodUsageResult {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::analytics::SessionResult {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.package_name.into_into_dart().into_dart(),
+            self.start_millis.into_into_dart().into_dart(),
+            self.end_millis.into_into_dart().into_dart(),
+            self.duration_seconds.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::analytics::SessionResult
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::analytics::SessionResult>
+    for crate::api::analytics::SessionResult
+{
+    fn into_into_dart(self) -> crate::api::analytics::SessionResult {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::analytics::UsageAnalyticsResult {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.total_seconds.into_into_dart().into_dart(),
+            self.app_usage.into_into_dart().into_dart(),
+            self.daily.into_into_dart().into_dart(),
+            self.weekly.into_into_dart().into_dart(),
+            self.sessions.into_into_dart().into_dart(),
+            self.session_count.into_into_dart().into_dart(),
+            self.total_session_seconds.into_into_dart().into_dart(),
+            self.average_session_seconds.into_into_dart().into_dart(),
+            self.longest_session_seconds.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::analytics::UsageAnalyticsResult
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::analytics::UsageAnalyticsResult>
+    for crate::api::analytics::UsageAnalyticsResult
+{
+    fn into_into_dart(self) -> crate::api::analytics::UsageAnalyticsResult {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::analytics::UsageRecordInput {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.package_name.into_into_dart().into_dart(),
+            self.start_millis.into_into_dart().into_dart(),
+            self.end_millis.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::analytics::UsageRecordInput
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::analytics::UsageRecordInput>
+    for crate::api::analytics::UsageRecordInput
+{
+    fn into_into_dart(self) -> crate::api::analytics::UsageRecordInput {
+        self
+    }
+}
+
 impl SseEncode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<u8>>::sse_encode(self.into_bytes(), serializer);
+    }
+}
+
+impl SseEncode for crate::api::analytics::AppUsageResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.package_name, serializer);
+        <i64>::sse_encode(self.total_seconds, serializer);
+    }
+}
+
+impl SseEncode for i32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for Vec<crate::api::analytics::AppUsageResult> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::analytics::AppUsageResult>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::analytics::PeriodUsageResult> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::analytics::PeriodUsageResult>::sse_encode(item, serializer);
+        }
     }
 }
 
@@ -203,6 +550,45 @@ impl SseEncode for Vec<u8> {
         for item in self {
             <u8>::sse_encode(item, serializer);
         }
+    }
+}
+
+impl SseEncode for Vec<crate::api::analytics::SessionResult> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::analytics::SessionResult>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::analytics::UsageRecordInput> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::analytics::UsageRecordInput>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for crate::api::analytics::PeriodUsageResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.period_start_millis, serializer);
+        <i64>::sse_encode(self.period_end_millis, serializer);
+        <i64>::sse_encode(self.total_seconds, serializer);
+    }
+}
+
+impl SseEncode for crate::api::analytics::SessionResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.package_name, serializer);
+        <i64>::sse_encode(self.start_millis, serializer);
+        <i64>::sse_encode(self.end_millis, serializer);
+        <i64>::sse_encode(self.duration_seconds, serializer);
     }
 }
 
@@ -218,10 +604,27 @@ impl SseEncode for () {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
 }
 
-impl SseEncode for i32 {
+impl SseEncode for crate::api::analytics::UsageAnalyticsResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
+        <i64>::sse_encode(self.total_seconds, serializer);
+        <Vec<crate::api::analytics::AppUsageResult>>::sse_encode(self.app_usage, serializer);
+        <Vec<crate::api::analytics::PeriodUsageResult>>::sse_encode(self.daily, serializer);
+        <Vec<crate::api::analytics::PeriodUsageResult>>::sse_encode(self.weekly, serializer);
+        <Vec<crate::api::analytics::SessionResult>>::sse_encode(self.sessions, serializer);
+        <i64>::sse_encode(self.session_count, serializer);
+        <i64>::sse_encode(self.total_session_seconds, serializer);
+        <i64>::sse_encode(self.average_session_seconds, serializer);
+        <i64>::sse_encode(self.longest_session_seconds, serializer);
+    }
+}
+
+impl SseEncode for crate::api::analytics::UsageRecordInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.package_name, serializer);
+        <i64>::sse_encode(self.start_millis, serializer);
+        <i64>::sse_encode(self.end_millis, serializer);
     }
 }
 

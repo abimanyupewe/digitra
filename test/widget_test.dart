@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_analytics_repository.dart';
+
 void main() {
   testWidgets('app shell switches between tabs', (tester) async {
     final db = await _createDatabase(onboardingCompleted: true);
@@ -19,6 +21,9 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           usageDataSourceProvider.overrideWithValue(dataSource),
+          analyticsRepositoryProvider.overrideWithValue(
+            const FakeAnalyticsRepository(),
+          ),
         ],
         child: const DigitraApp(),
       ),
@@ -49,6 +54,9 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           usageDataSourceProvider.overrideWithValue(dataSource),
+          analyticsRepositoryProvider.overrideWithValue(
+            const FakeAnalyticsRepository(),
+          ),
         ],
         child: const DigitraApp(),
       ),
@@ -79,6 +87,9 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           usageDataSourceProvider.overrideWithValue(dataSource),
+          analyticsRepositoryProvider.overrideWithValue(
+            const FakeAnalyticsRepository(),
+          ),
         ],
         child: const DigitraApp(),
       ),
@@ -125,6 +136,9 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           usageDataSourceProvider.overrideWithValue(dataSource),
+          analyticsRepositoryProvider.overrideWithValue(
+            const FakeAnalyticsRepository(),
+          ),
         ],
         child: const DigitraApp(),
       ),

@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/analytics.dart';
 import 'api/simple.dart';
 
 import 'dart:async';
@@ -69,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1918914929;
+  int get rustContentHash => -1380024411;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -81,6 +82,11 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<UsageAnalyticsResult> crateApiAnalyticsAnalyzeUsage({
+    required List<UsageRecordInput> records,
+    required int utcOffsetMinutes,
+  });
+
   String crateApiSimpleGreet({required String name});
 
   Future<void> crateApiSimpleInitApp();
@@ -95,13 +101,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Future<UsageAnalyticsResult> crateApiAnalyticsAnalyzeUsage({
+    required List<UsageRecordInput> records,
+    required int utcOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_usage_record_input(records, serializer);
+          sse_encode_i_32(utcOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_usage_analytics_result,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAnalyticsAnalyzeUsageConstMeta,
+        argValues: [records, utcOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAnalyticsAnalyzeUsageConstMeta =>
+      const TaskConstMeta(
+        debugName: "analyze_usage",
+        argNames: ["records", "utcOffsetMinutes"],
+      );
+
+  @override
   String crateApiSimpleGreet({required String name}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -126,7 +167,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 3,
             port: port_,
           );
         },
@@ -151,9 +192,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AppUsageResult dco_decode_app_usage_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return AppUsageResult(
+      packageName: dco_decode_String(arr[0]),
+      totalSeconds: dco_decode_i_64(arr[1]),
+    );
+  }
+
+  @protected
+  int dco_decode_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeI64(raw);
+  }
+
+  @protected
+  List<AppUsageResult> dco_decode_list_app_usage_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_app_usage_result).toList();
+  }
+
+  @protected
+  List<PeriodUsageResult> dco_decode_list_period_usage_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_period_usage_result).toList();
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  List<SessionResult> dco_decode_list_session_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_session_result).toList();
+  }
+
+  @protected
+  List<UsageRecordInput> dco_decode_list_usage_record_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_usage_record_input).toList();
+  }
+
+  @protected
+  PeriodUsageResult dco_decode_period_usage_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return PeriodUsageResult(
+      periodStartMillis: dco_decode_i_64(arr[0]),
+      periodEndMillis: dco_decode_i_64(arr[1]),
+      totalSeconds: dco_decode_i_64(arr[2]),
+    );
+  }
+
+  @protected
+  SessionResult dco_decode_session_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return SessionResult(
+      packageName: dco_decode_String(arr[0]),
+      startMillis: dco_decode_i_64(arr[1]),
+      endMillis: dco_decode_i_64(arr[2]),
+      durationSeconds: dco_decode_i_64(arr[3]),
+    );
   }
 
   @protected
@@ -169,6 +285,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  UsageAnalyticsResult dco_decode_usage_analytics_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return UsageAnalyticsResult(
+      totalSeconds: dco_decode_i_64(arr[0]),
+      appUsage: dco_decode_list_app_usage_result(arr[1]),
+      daily: dco_decode_list_period_usage_result(arr[2]),
+      weekly: dco_decode_list_period_usage_result(arr[3]),
+      sessions: dco_decode_list_session_result(arr[4]),
+      sessionCount: dco_decode_i_64(arr[5]),
+      totalSessionSeconds: dco_decode_i_64(arr[6]),
+      averageSessionSeconds: dco_decode_i_64(arr[7]),
+      longestSessionSeconds: dco_decode_i_64(arr[8]),
+    );
+  }
+
+  @protected
+  UsageRecordInput dco_decode_usage_record_input(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return UsageRecordInput(
+      packageName: dco_decode_String(arr[0]),
+      startMillis: dco_decode_i_64(arr[1]),
+      endMillis: dco_decode_i_64(arr[2]),
+    );
+  }
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
@@ -176,10 +324,119 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AppUsageResult sse_decode_app_usage_result(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_packageName = sse_decode_String(deserializer);
+    var var_totalSeconds = sse_decode_i_64(deserializer);
+    return AppUsageResult(
+      packageName: var_packageName,
+      totalSeconds: var_totalSeconds,
+    );
+  }
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt32();
+  }
+
+  @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
+  List<AppUsageResult> sse_decode_list_app_usage_result(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <AppUsageResult>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_app_usage_result(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<PeriodUsageResult> sse_decode_list_period_usage_result(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PeriodUsageResult>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_period_usage_result(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  List<SessionResult> sse_decode_list_session_result(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SessionResult>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_session_result(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<UsageRecordInput> sse_decode_list_usage_record_input(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <UsageRecordInput>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_usage_record_input(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  PeriodUsageResult sse_decode_period_usage_result(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_periodStartMillis = sse_decode_i_64(deserializer);
+    var var_periodEndMillis = sse_decode_i_64(deserializer);
+    var var_totalSeconds = sse_decode_i_64(deserializer);
+    return PeriodUsageResult(
+      periodStartMillis: var_periodStartMillis,
+      periodEndMillis: var_periodEndMillis,
+      totalSeconds: var_totalSeconds,
+    );
+  }
+
+  @protected
+  SessionResult sse_decode_session_result(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_packageName = sse_decode_String(deserializer);
+    var var_startMillis = sse_decode_i_64(deserializer);
+    var var_endMillis = sse_decode_i_64(deserializer);
+    var var_durationSeconds = sse_decode_i_64(deserializer);
+    return SessionResult(
+      packageName: var_packageName,
+      startMillis: var_startMillis,
+      endMillis: var_endMillis,
+      durationSeconds: var_durationSeconds,
+    );
   }
 
   @protected
@@ -194,9 +451,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
+  UsageAnalyticsResult sse_decode_usage_analytics_result(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
+    var var_totalSeconds = sse_decode_i_64(deserializer);
+    var var_appUsage = sse_decode_list_app_usage_result(deserializer);
+    var var_daily = sse_decode_list_period_usage_result(deserializer);
+    var var_weekly = sse_decode_list_period_usage_result(deserializer);
+    var var_sessions = sse_decode_list_session_result(deserializer);
+    var var_sessionCount = sse_decode_i_64(deserializer);
+    var var_totalSessionSeconds = sse_decode_i_64(deserializer);
+    var var_averageSessionSeconds = sse_decode_i_64(deserializer);
+    var var_longestSessionSeconds = sse_decode_i_64(deserializer);
+    return UsageAnalyticsResult(
+      totalSeconds: var_totalSeconds,
+      appUsage: var_appUsage,
+      daily: var_daily,
+      weekly: var_weekly,
+      sessions: var_sessions,
+      sessionCount: var_sessionCount,
+      totalSessionSeconds: var_totalSessionSeconds,
+      averageSessionSeconds: var_averageSessionSeconds,
+      longestSessionSeconds: var_longestSessionSeconds,
+    );
+  }
+
+  @protected
+  UsageRecordInput sse_decode_usage_record_input(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_packageName = sse_decode_String(deserializer);
+    var var_startMillis = sse_decode_i_64(deserializer);
+    var var_endMillis = sse_decode_i_64(deserializer);
+    return UsageRecordInput(
+      packageName: var_packageName,
+      startMillis: var_startMillis,
+      endMillis: var_endMillis,
+    );
   }
 
   @protected
@@ -212,6 +503,52 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_app_usage_result(
+    AppUsageResult self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.packageName, serializer);
+    sse_encode_i_64(self.totalSeconds, serializer);
+  }
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt32(self);
+  }
+
+  @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
+  void sse_encode_list_app_usage_result(
+    List<AppUsageResult> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_app_usage_result(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_period_usage_result(
+    List<PeriodUsageResult> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_period_usage_result(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
@@ -219,6 +556,50 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_list_session_result(
+    List<SessionResult> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_session_result(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_usage_record_input(
+    List<UsageRecordInput> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_usage_record_input(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_period_usage_result(
+    PeriodUsageResult self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.periodStartMillis, serializer);
+    sse_encode_i_64(self.periodEndMillis, serializer);
+    sse_encode_i_64(self.totalSeconds, serializer);
+  }
+
+  @protected
+  void sse_encode_session_result(SessionResult self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.packageName, serializer);
+    sse_encode_i_64(self.startMillis, serializer);
+    sse_encode_i_64(self.endMillis, serializer);
+    sse_encode_i_64(self.durationSeconds, serializer);
   }
 
   @protected
@@ -233,9 +614,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
+  void sse_encode_usage_analytics_result(
+    UsageAnalyticsResult self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
+    sse_encode_i_64(self.totalSeconds, serializer);
+    sse_encode_list_app_usage_result(self.appUsage, serializer);
+    sse_encode_list_period_usage_result(self.daily, serializer);
+    sse_encode_list_period_usage_result(self.weekly, serializer);
+    sse_encode_list_session_result(self.sessions, serializer);
+    sse_encode_i_64(self.sessionCount, serializer);
+    sse_encode_i_64(self.totalSessionSeconds, serializer);
+    sse_encode_i_64(self.averageSessionSeconds, serializer);
+    sse_encode_i_64(self.longestSessionSeconds, serializer);
+  }
+
+  @protected
+  void sse_encode_usage_record_input(
+    UsageRecordInput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.packageName, serializer);
+    sse_encode_i_64(self.startMillis, serializer);
+    sse_encode_i_64(self.endMillis, serializer);
   }
 
   @protected

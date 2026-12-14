@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/database/app_database.dart';
 import '../../data/datasources/android_usage_datasource.dart';
 import '../../data/datasources/fake_usage_data_source.dart';
+import '../../data/repositories/analytics_repository_impl.dart';
 import '../../data/repositories/settings_repository_impl.dart';
 import '../../data/repositories/usage_repository_impl.dart';
 import '../../domain/entities/collection_result.dart';
 import '../../domain/entities/usage_permission_status.dart';
+import '../../domain/repositories/analytics_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/usage_repository.dart';
 
@@ -32,6 +34,10 @@ final usageRepositoryProvider = Provider<UsageRepository>(
     ref.watch(usageDataSourceProvider),
     excludedPackage: 'com.example.digitra',
   ),
+);
+
+final analyticsRepositoryProvider = Provider<AnalyticsRepository>(
+  (ref) => AnalyticsRepositoryImpl(ref.watch(appDatabaseProvider)),
 );
 
 final onboardingCompletedProvider =
@@ -99,8 +105,10 @@ class CollectionNotifier extends AsyncNotifier<CollectionResult?> {
 
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => ref.read(usageRepositoryProvider).collectUsage(),
-    );
+    state = await AsyncValue.guard(() async {
+      final result = await ref.read(usageRepositoryProvider).collectUsage();
+      await ref.read(analyticsRepositoryProvider).refreshAnalytics();
+      return result;
+    });
   }
 }

@@ -33,18 +33,19 @@ The code also uses Dart 3.14 dot-shorthands intentionally (`.fromSeed(...)`, `.c
 
 ## Current state
 
-- Phase 0–2 implementation is complete; APK build/runtime verification is left to the user. No Android device is connected here.
+- Phase 0–3 implementation is complete; APK build/runtime verification is left to the user. No Android device is connected here.
 - App entry: `lib/main.dart` initializes Rust then wraps `DigitraApp` in `ProviderScope`. `lib/app.dart` owns `MaterialApp.router`; routes are in `lib/presentation/router/app_router.dart`.
 - Shell: GoRouter `StatefulShellRoute.indexedStack` with Home, History, Settings tabs (`lib/presentation/shell/app_shell.dart`). Insights is deferred.
 - Layers: `presentation/` (feature pages, shell, router, theme, providers), `domain/` (entities + repository contracts), `data/` (Drift database, Android datasource, repositories, normalizer).
 - Onboarding gate: Welcome → Usage Access; `appRouterProvider` redirects based on persisted `onboarding_completed` and permission state. Permission is rechecked on app resume in `DigitraApp`.
 - Data collection: Home “Refresh Data” calls `UsageRepository.collectUsage`; Kotlin events are normalized to closed intervals, persisted to `usage_records`, and deduped by the unique interval index. Initial window is 7 days, then incremental since the last interval.
+- Analytics: after collection, `AnalyticsRepositoryImpl` sends records to Rust `analyze_usage` (`rust/src/api/analytics.rs`) and rebuilds `usage_summaries` + `usage_sessions`. Rust computes totals, app ranking, daily/weekly buckets, and sessions; derived tables are deleted and rewritten each run.
 - Fake data for UI/emulator: run with `--dart-define=DIGITRA_FAKE_USAGE=true` (permission granted, sample events).
 - Theme tokens: `lib/presentation/theme/app_tokens.dart`; ThemeData: `app_theme.dart`. Inter is bundled at `assets/fonts/Inter-Variable.ttf` and declared in `pubspec.yaml`.
 - Drift now has all five tables (`applications`, `usage_records`, `usage_summaries`, `usage_sessions`, `app_settings`), indexes, FK cascade, and schema v2 migration.
 - Installed and chosen: `flutter_riverpod`, `go_router`, `drift` + `drift_flutter`, `fl_chart`, Flutter Rust Bridge 2.13.
 - Do not edit generated files: `lib/src/rust/**`, `lib/data/database/app_database.g.dart`, `rust/src/frb_generated.rs`, `rust_builder/**`.
-- Rust crate: `rust/` (`digitra_core`); generated bindings: `lib/src/rust/`; build wrapper: `rust_builder/`.
+- Rust crate: `rust/` (`digitra_core`); analytics API: `rust/src/api/analytics.rs`; generated bindings: `lib/src/rust/`; build wrapper: `rust_builder/`. Regenerate with `flutter_rust_bridge_codegen generate`.
 - Kotlin usage channel: `MainActivity.kt` exposes `com.example.digitra/usage` with `checkUsagePermission`, `openUsageSettings`, `getInstalledApps`, `getUsageEvents`, and `getUsageStats`; Dart datasource: `lib/data/datasources/android_usage_datasource.dart`. Manifest declares `PACKAGE_USAGE_STATS` and `QUERY_ALL_PACKAGES`.
 - Android application ID / namespace: `com.example.digitra`; `minSdk` is pinned to 24.
 

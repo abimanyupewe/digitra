@@ -27,4 +27,7 @@ Tanggal: 2026-12-11
 - Timestamp database disimpan sebagai UTC `DateTime`; konversi ke waktu lokal hanya saat ditampilkan.
 - Foreign key SQLite harus aktif pada setiap koneksi.
 - Perhitungan berat (Rust) dan akses database berjalan asynchronous, tidak di UI thread.
+- Summary harian/mingguan dan session adalah data turunan: setiap refresh analitik menghapus lalu menulis ulang `usage_summaries` dan `usage_sessions` agar idempoten.
+- Session menggabungkan interval aplikasi yang sama dengan jeda ≤30 detik, lalu dipotong pada tengah malam lokal.
+- MVP memakai satu offset UTC saat ini untuk seluruh histori; zona waktu dengan DST memerlukan offset per record.
 - Semua keputusan di atas dicatat ulang di `dev/progres.md` saat fase terkait selesai.
