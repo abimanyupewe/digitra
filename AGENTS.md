@@ -1,0 +1,64 @@
+# AGENTS.md
+
+Flutter app for **Digitra**, an Android screen-time/usage analytics app. The product docs in `dev/` are written in Indonesian.
+
+## Commands
+
+```bash
+flutter pub get
+flutter analyze                 # analyzer excludes android/ and web/
+flutter test                    # all tests
+flutter test test/widget_test.dart
+flutter test --plain-name "app renders and shows the Rust bridge result"
+flutter run -d <device-id>
+flutter build apk               # Android is the target platform
+
+# Codegen (after changing Drift tables or Rust API)
+dart run build_runner build
+flutter_rust_bridge_codegen generate
+cargo test --manifest-path rust/Cargo.toml
+```
+
+Dart 3.14 / Flutter 3.50 (stable) are required; `pubspec.yaml` pins `sdk: ^3.14.2`.
+
+## Critical: the Material import
+
+This project uses the standalone `material_ui` package, not `package:flutter/material.dart`:
+
+```dart
+import 'package:material_ui/material_ui.dart';
+```
+
+The code also uses Dart 3.14 dot-shorthands intentionally (`.fromSeed(...)`, `.center`, `mainAxisAlignment: .center`). Keep that style; don't "fix" it to the long form.
+
+## Current state
+
+- Phase 0 implementation is complete; runtime verification on an Android device is pending. `lib/main.dart` is a temporary bridge-check screen; Fase 1 replaces it with the app shell.
+- Installed and chosen: `flutter_riverpod`, `go_router`, `drift` + `drift_flutter`, `fl_chart`, Flutter Rust Bridge 2.13.
+- Do not edit generated files: `lib/src/rust/**`, `lib/data/database/app_database.g.dart`, `rust/src/frb_generated.rs`, `rust_builder/**`.
+- Rust crate: `rust/` (`digitra_core`); generated bindings: `lib/src/rust/`; build wrapper: `rust_builder/`.
+- Kotlin usage channel: `MainActivity.kt` exposes `com.example.digitra/usage` with `checkUsagePermission` and `openUsageSettings`; Dart wrapper: `lib/platform/usage_permission_channel.dart`.
+- Drift currently has only the `applications` table (Phase 0 spike). Extend it with the remaining tables in Phase 1.
+- Android application ID / namespace: `com.example.digitra`; `minSdk` is pinned to 24.
+- No Android device/emulator is connected in this environment, so runtime native checks are unverified.
+
+## Architecture source of truth
+
+The `dev/` docs are drafts (v0.1) but define the intended design:
+
+- `dev/DOC-05 — System Design Document Digitra.md` — Clean Architecture layers (`presentation/`, `domain/`, `data/`), Kotlin native bridge, Rust analytics core, dependency direction. **Read this before adding new folders or cross-layer imports.**
+- `dev/DOC-06 — Database Design Digitra.md` — SQLite schema: `applications`, `usage_records`, `usage_summaries`, `usage_sessions`, `app_settings`.
+- `dev/DOC-08 — Design System Digitra.md` — tokens: primary `#635BFF`, Inter font, 4px spacing grid, light/dark themes.
+- `dev/DOC-04 — Software Requirements Specification (SRS) Digitra.md`, `dev/DOC-09 — UX-UI Design Digitra.md` — requirements, navigation (`Home`/`History`/`Insights`/`Settings`), onboarding flow.
+
+Constraints that shape implementation: local-first (no backend, no data sent off-device by default), Android-only, usage data comes from `UsageStatsManager` behind the Usage Access permission.
+
+## Progress log (mandatory)
+
+Every work session must append to `dev/progres.md` before finishing: one row per verifiable piece of work, with date `YYYY-MM-DD`, phase, result/verification, and status (`Selesai`, `Sedang`, `Terblokir`, `Batal`). Never delete old rows; correct with a new row. Keep the per-phase status table in sync.
+
+## Conventions
+
+- Codegen is configured (Drift + Flutter Rust Bridge). Run the codegen commands above after changing tables/Rust API; never hand-edit generated files.
+- No CI or formatter config. `flutter analyze` is the only lint gate; run it before finishing.
+- Doc filenames in `dev/` contain em dashes and spaces; quote paths in shell commands.
