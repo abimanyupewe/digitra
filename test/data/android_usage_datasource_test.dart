@@ -1,7 +1,6 @@
+import 'package:digitra/data/datasources/android_usage_datasource.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:digitra/platform/usage_permission_channel.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +19,7 @@ void main() {
       return true;
     });
 
-    expect(await UsagePermissionChannel().checkUsagePermission(), isTrue);
+    expect(await AndroidUsageDataSource().checkUsagePermission(), isTrue);
   });
 
   test('openUsageSettings invokes native method', () async {
@@ -31,7 +30,29 @@ void main() {
       return null;
     });
 
-    await UsagePermissionChannel().openUsageSettings();
+    await AndroidUsageDataSource().openUsageSettings();
     expect(invoked, isTrue);
+  });
+
+  test('getUsageEvents parses native events', () async {
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'getUsageEvents');
+      return [
+        {
+          'packageName': 'app.a',
+          'type': 'foreground',
+          'timestampMillis': 1000,
+        },
+      ];
+    });
+
+    final events = await AndroidUsageDataSource().getUsageEvents(
+      start: DateTime.utc(1970),
+      end: DateTime.utc(1970, 1, 1, 0, 0, 2),
+    );
+
+    expect(events.single.packageName, 'app.a');
+    expect(events.single.type, RawUsageEventType.foreground);
+    expect(events.single.timestamp.millisecondsSinceEpoch, 1000);
   });
 }

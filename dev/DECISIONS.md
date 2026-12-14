@@ -12,7 +12,7 @@ Tanggal: 2026-12-11
 | RD-005 / DB-006 | Refresh | Manual dari UI dan saat aplikasi dibuka/resume. Tidak ada background service pada MVP. Pengambilan bersifat incremental sejak record terakhir dan dideduplikasi berdasarkan `(package_name, start_time, end_time)`. |
 | DB-001 | Raw events | Tidak menyimpan `UsageEvents` mentah; hanya interval ternormalisasi di `usage_records`. |
 | DB-002 | Summary | Summary harian dan mingguan disimpan di `usage_summaries`. Saat refresh, summary periode terdampak dihapus lalu dibuat ulang agar idempoten. |
-| SDD-OD-002 | DTO Kotlin ↔ Dart | Map/JSON dengan field: `packageName`, `appName`, `isSystemApp`, `startMillis`, `endMillis`, `lastTimeUsedMillis`. Waktu transport memakai epoch milliseconds. |
+| SDD-OD-002 | DTO Kotlin ↔ Dart | Map/JSON. Aplikasi: `packageName`, `appName`, `isSystemApp`. Event: `packageName`, `type` (`foreground`/`background`/`screenOff`/`screenOn`/`shutdown`), `timestampMillis`. Statistik: `packageName`, `totalTimeInForegroundMillis`, `firstTimeStampMillis`, `lastTimeStampMillis`, `lastTimeUsedMillis`. Waktu transport memakai epoch milliseconds. |
 | SDD-OD-003 | Kontrak Dart ↔ Rust | Input: daftar record `(packageName, startMillis, endMillis)`; output: total durasi, daftar aplikasi terurut, summary harian/mingguan. Waktu memakai epoch milliseconds. |
 | ADR-009 | State management | Riverpod (`flutter_riverpod`). |
 | ADR-010 | Navigation | GoRouter. |

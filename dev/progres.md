@@ -26,14 +26,27 @@
 | 2026-12-12 | Fase 0 | Menambahkan tombol cek dan buka Usage Access pada layar spike agar runtime bisa diverifikasi | `lib/main.dart`; analyze bersih, 4 test lulus, APK debug ter-build ulang | Selesai | Menunggu device Android |
 | 2026-12-14 | Verifikasi | Memastikan `flutter_rust_bridge` tersedia di pub.dev dan mengecek state management aktual | FRB 2.13.0 (pub.dev); `flutter_riverpod` terpasang tetapi belum dipakai | Selesai | UI masih memakai `setState` |
 | 2026-12-14 | Verifikasi | Meninjau struktur folder integrasi Rust–Flutter | Struktur sesuai default FRB 2.13: `rust/`, `rust_builder/`, `lib/src/rust/` | Selesai | Belum ada `presentation/` dan `domain/` |
+| 2026-12-14 | Fase 1 | Menyusun struktur `presentation/`, `domain/`, `data/` dan app shell GoRouter + Riverpod | `lib/app.dart`, `lib/presentation/**`, `lib/domain/**` | Selesai | 3 tab: Home, History, Settings |
+| 2026-12-14 | Fase 1 | Menerapkan design token dan theme light/dark + font Inter | `app_tokens.dart`, `app_theme.dart`, `assets/fonts/Inter-Variable.ttf` | Selesai | Token dari DOC-08 |
+| 2026-12-14 | Fase 1 | Melengkapi 5 tabel Drift, index, FK cascade, migration v2 | `app_database.dart`; codegen berhasil | Selesai | Tabel lama `applications` dipertahankan |
+| 2026-12-14 | Fase 1 | Verifikasi: `flutter analyze` bersih dan seluruh test lulus | 5 test lulus | Selesai | Build APK tidak dijalankan sesuai permintaan user |
+| 2026-12-14 | Fase 2 | Layar Welcome dan Usage Access, state permission (not granted/revoked/unable), cek ulang saat resume, gate router berbasis onboarding + permission | `lib/presentation/onboarding/**`, `lib/presentation/router/app_router.dart`, `lib/app.dart`; widget test onboarding lulus | Selesai | Alur diuji dengan fake datasource |
+| 2026-12-14 | Fase 2 | API Kotlin `getInstalledApps`, `getUsageEvents`, `getUsageStats` + izin `PACKAGE_USAGE_STATS`/`QUERY_ALL_PACKAGES` | `MainActivity.kt`, `AndroidManifest.xml`, `lib/data/datasources/android_usage_datasource.dart` | Sedang | Kompilasi/verifikasi runtime device belum dijalankan |
+| 2026-12-14 | Fase 2 | Normalisasi event foreground/background menjadi interval, deduplikasi DB, simpan `applications` + `usage_records`, window 7 hari lalu incremental | `usage_event_normalizer.dart`, `usage_repository_impl.dart`; test normalizer + repository lulus | Selesai | Event tanpa pasangan ditutup di akhir window query |
+| 2026-12-14 | Fase 2 | Refresh manual di Home dengan status loading/sukses/gagal, bedakan data kosong dari error, fake datasource via `--dart-define=DIGITRA_FAKE_USAGE=true` | `home_page.dart`, `app_providers.dart`, `fake_usage_data_source.dart`; widget test refresh lulus | Selesai | — |
+| 2026-12-14 | Fase 2 | Verifikasi: `flutter analyze` bersih dan seluruh test lulus | 13 test lulus | Selesai | Build APK tidak dijalankan sesuai permintaan user |
+| 2026-12-14 | Fase 2 | Menambah test parsing datasource dan window-end normalizer | Total 15 test lulus | Selesai | Koreksi jumlah test setelah verifikasi awal |
+| 2026-12-14 | Fase 2 | Menampilkan status Usage Access di Settings dan aksi buka pengaturan | `settings_page.dart`; widget test memeriksa label `Granted` | Selesai | — |
+| 2026-12-14 | Fase 2 | Menambah test permission dicabut saat aplikasi resume | Total 16 test lulus; layar Usage Access tampil dengan status revoked | Selesai | Simulasi lifecycle di widget test |
+| 2026-12-14 | Fase 2 | Menghapus wrapper spike `lib/platform/usage_permission_channel.dart` dan test lama; `AndroidUsageDataSource` menjadi satu-satunya kontrak kanal | Test datasource baru lulus | Selesai | Menghindari duplikasi kontrak |
 
 ## Progres per fase
 
 | Fase | Status | Gate terakhir | Catatan |
 |---|---|---|---|
 | Fase 0 — Keputusan & Spike | Sedang | 3/3 spike ter-build; runtime device tertunda | Keputusan tercatat; verifikasi di perangkat Android belum dilakukan |
-| Fase 1 — Fondasi & Shell | Belum mulai | — | — |
-| Fase 2 — Onboarding & Data | Belum mulai | — | — |
+| Fase 1 — Fondasi & Shell | Selesai | Analyze bersih; 5 test lulus | Build APK diserahkan ke user |
+| Fase 2 — Onboarding & Data | Sedang | Analyze bersih; 16 test lulus; data device nyata belum diverifikasi | Build APK diserahkan ke user |
 | Fase 3 — Analytics Rust | Belum mulai | — | — |
 | Fase 4 — Dashboard & List | Belum mulai | — | — |
 | Fase 5 — Riwayat & Data | Belum mulai | — | — |
