@@ -13,6 +13,7 @@ class UsageRepositoryImpl implements UsageRepository {
   // or move to a background isolate if larger ranges are needed.
   static const _initialWindow = Duration(days: 7);
   static const _overlapWindow = Duration(minutes: 5);
+  static const _deletedAtKey = 'usage_data_deleted_at';
 
   final AppDatabase _db;
   final AndroidUsageDataSource _dataSource;
@@ -86,15 +87,52 @@ class UsageRepositoryImpl implements UsageRepository {
   }
 
   Future<DateTime> _collectionStart(DateTime now) async {
+    final deletedAt = await _deletedAt();
     final last =
         await (_db.select(_db.usageRecords)
               ..orderBy([(table) => OrderingTerm.desc(table.endTime)])
               ..limit(1))
             .getSingleOrNull();
-    if (last == null) return now.subtract(_initialWindow);
+    if (last == null) {
+      final initial = now.subtract(_initialWindow);
+      return deletedAt != null && deletedAt.isAfter(initial)
+          ? deletedAt
+          : initial;
+    }
 
     final start = last.endTime.subtract(_overlapWindow);
+    if (deletedAt != null && start.isBefore(deletedAt)) return deletedAt;
     return start.isAfter(now) ? now.subtract(_overlapWindow) : start;
+  }
+
+  Future<DateTime?> _deletedAt() async {
+    final row =
+        await (_db.select(_db.appSettings)
+              ..where((table) => table.settingKey.equals(_deletedAtKey)))
+            .getSingleOrNull();
+    final value = row?.settingValue;
+    if (value == null) return null;
+    return DateTime.tryParse(value)?.toUtc();
+  }
+
+  @override
+  Future<void> deleteUsageData({DateTime? now}) async {
+    final deletedAt = (now ?? DateTime.now()).toUtc();
+    await _db.transaction(() async {
+      await _db.delete(_db.usageSessions).go();
+      await _db.delete(_db.usageSummaries).go();
+      await _db.delete(_db.usageRecords).go();
+      await _db
+          .into(_db.appSettings)
+          .insert(
+            AppSettingsCompanion.insert(
+              settingKey: _deletedAtKey,
+              settingValue: deletedAt.toIso8601String(),
+              updatedAt: deletedAt,
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
+    });
   }
 
   Future<int> _upsertApplication(InstalledApp app, DateTime updatedAt) async {

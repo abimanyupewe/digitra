@@ -30,4 +30,5 @@ Tanggal: 2026-12-11
 - Summary harian/mingguan dan session adalah data turunan: setiap refresh analitik menghapus lalu menulis ulang `usage_summaries` dan `usage_sessions` agar idempoten.
 - Session menggabungkan interval aplikasi yang sama dengan jeda ≤30 detik, lalu dipotong pada tengah malam lokal.
 - MVP memakai satu offset UTC saat ini untuk seluruh histori; zona waktu dengan DST memerlukan offset per record.
+- Dashboard memakai total ringkasan hari ini dan jendela 7 hari terakhir untuk tren serta ranking aplikasi; detail aplikasi ditunda.
 - Semua keputusan di atas dicatat ulang di `dev/progres.md` saat fase terkait selesai.

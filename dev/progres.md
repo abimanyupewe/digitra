@@ -43,6 +43,13 @@
 | 2026-12-14 | Fase 3 | Generate binding FRB untuk tipe analytics dan tambah kontrak/implementasi repository di Dart | `lib/src/rust/api/analytics.dart`, `analytics_repository_impl.dart`, entity `AnalyticsResult`/`SessionSummary` | Selesai | Codegen FRB 2.13 berhasil |
 | 2026-12-14 | Fase 3 | Persist summary harian/mingguan dan session secara idempoten; pipeline refresh koleksi → analytics | `usage_summaries`/`usage_sessions` dihapus lalu ditulis ulang tiap refresh; test repository lulus | Selesai | Data turunan, aman dibangun ulang |
 | 2026-12-14 | Fase 3 | Verifikasi gate: analyze bersih, test Dart dan Rust lulus | `flutter analyze` bersih; 17 test Dart + 8 test Rust lulus | Sedang | Build APK dan verifikasi device belum dijalankan |
+| 2026-12-14 | Fase 4 | Dashboard Home: total hari ini, tren 7 hari, top aplikasi, waktu update terakhir, format durasi, state loading/empty/error/refresh | `home_page.dart`, `dashboard_repository_impl.dart`, `usage_trend_chart.dart`, `app_usage_tile.dart`; widget test dashboard lulus | Selesai | Chart memakai label hari, sumbu, dan semantic summary |
+| 2026-12-14 | Fase 4 | Daftar aplikasi: ranking durasi, indikator penggunaan, pencarian, sort durasi/nama, route `/home/apps` | `apps_page.dart`, route Home; widget test pencarian lulus | Selesai | Application Detail ditunda |
+| 2026-12-14 | Fase 4 | Test repository dashboard dan state UI: loading, empty, error + retry, refresh | `dashboard_repository_test.dart`, `widget_test.dart`; 23 test Dart lulus | Selesai | Data uji memakai Drift in-memory |
+| 2026-12-14 | Fase 4 | Verifikasi gate: analyze bersih dan seluruh test lulus | `flutter analyze` bersih; 23 test Dart + 8 test Rust lulus | Sedang | Build APK dan verifikasi device belum dijalankan |
+| 2026-12-14 | Dokumentasi | Memeriksa permintaan panduan kontributor dan memastikan `AGENTS.md` sudah ada; file yang ada dipertahankan sesuai instruksi | `AGENTS.md` diperiksa; tidak ada file yang ditimpa dan build tidak dijalankan | Selesai | Konten panduan baru tidak dibuat karena file sudah ada |
+| 2026-12-14 | Fase 5 | Audit deliverable riwayat & data lokal terhadap implementasi aktif | Riwayat harian/mingguan, grafik tren, ringkasan lokal, dan penghapusan data dengan konfirmasi sudah tersedia; test khusus history belum ditemukan | Selesai | Perbandingan periode melalui pilihan Daily/Weekly; belum ada akses riwayat per tanggal |
+| 2026-12-14 | Fase 6 | Memulai stabilisasi MVP: pemeriksaan status dan cakupan pengujian | Roadmap Fase 6 ditinjau; belum dijalankan build APK atau verifikasi perangkat | Sedang | Lanjutkan dengan analyze, test Dart/Rust, dan perbaikan temuan |
 
 ## Progres per fase
 
@@ -52,6 +59,6 @@
 | Fase 1 — Fondasi & Shell | Selesai | Analyze bersih; 5 test lulus | Build APK diserahkan ke user |
 | Fase 2 — Onboarding & Data | Sedang | Analyze bersih; 16 test lulus; data device nyata belum diverifikasi | Build APK diserahkan ke user |
 | Fase 3 — Analytics Rust | Sedang | Analyze bersih; 17 test Dart + 8 test Rust lulus; device belum diverifikasi | Build APK diserahkan ke user |
-| Fase 4 — Dashboard & List | Belum mulai | — | — |
-| Fase 5 — Riwayat & Data | Belum mulai | — | — |
-| Fase 6 — Stabilisasi MVP | Belum mulai | — | — |
+| Fase 4 — Dashboard & List | Sedang | Analyze bersih; 23 test Dart + 8 test Rust lulus; device belum diverifikasi | Detail aplikasi ditunda; build APK diserahkan ke user |
+| Fase 5 — Riwayat & Data | Sedang | Audit implementasi selesai; belum ada test khusus history | Deliverable inti sudah tersedia; riwayat per tanggal tidak tampak tersedia |
+| Fase 6 — Stabilisasi MVP | Sedang | Audit cakupan awal selesai | Analyze, test, build APK, dan device verification belum dijalankan pada sesi ini |

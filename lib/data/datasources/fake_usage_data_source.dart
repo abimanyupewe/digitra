@@ -33,7 +33,14 @@ class FakeUsageDataSource extends AndroidUsageDataSource {
     required DateTime start,
     required DateTime end,
   }) async {
-    return events ?? _sampleEvents(DateTime.now().toUtc());
+    final source = events ?? _sampleEvents(DateTime.now().toUtc());
+    return source
+        .where(
+          (event) =>
+              !event.timestamp.isBefore(start) &&
+              !event.timestamp.isAfter(end),
+        )
+        .toList();
   }
 
   List<RawUsageEvent> _sampleEvents(DateTime now) {

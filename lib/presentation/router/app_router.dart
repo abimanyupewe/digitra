@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/usage_permission_status.dart';
+import '../apps/pages/apps_page.dart';
 import '../dashboard/pages/home_page.dart';
 import '../history/pages/history_page.dart';
 import '../onboarding/pages/splash_page.dart';
@@ -68,6 +69,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/home',
                 builder: (context, state) => const HomePage(),
+                routes: [
+                  GoRoute(
+                    path: 'apps',
+                    builder: (context, state) => const AppsPage(),
+                  ),
+                ],
               ),
             ],
           ),

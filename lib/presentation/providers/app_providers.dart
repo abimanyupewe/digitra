@@ -4,11 +4,19 @@ import '../../data/database/app_database.dart';
 import '../../data/datasources/android_usage_datasource.dart';
 import '../../data/datasources/fake_usage_data_source.dart';
 import '../../data/repositories/analytics_repository_impl.dart';
+import '../../data/repositories/dashboard_repository_impl.dart';
+import '../../data/repositories/history_repository_impl.dart';
 import '../../data/repositories/settings_repository_impl.dart';
 import '../../data/repositories/usage_repository_impl.dart';
+import '../../domain/entities/app_theme_mode.dart';
 import '../../domain/entities/collection_result.dart';
+import '../../domain/entities/dashboard_data.dart';
+import '../../domain/entities/history_data.dart';
+import '../../domain/entities/history_period.dart';
 import '../../domain/entities/usage_permission_status.dart';
 import '../../domain/repositories/analytics_repository.dart';
+import '../../domain/repositories/dashboard_repository.dart';
+import '../../domain/repositories/history_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/usage_repository.dart';
 
@@ -39,6 +47,57 @@ final usageRepositoryProvider = Provider<UsageRepository>(
 final analyticsRepositoryProvider = Provider<AnalyticsRepository>(
   (ref) => AnalyticsRepositoryImpl(ref.watch(appDatabaseProvider)),
 );
+
+final dashboardRepositoryProvider = Provider<DashboardRepository>(
+  (ref) => DashboardRepositoryImpl(ref.watch(appDatabaseProvider)),
+);
+
+final historyRepositoryProvider = Provider<HistoryRepository>(
+  (ref) => HistoryRepositoryImpl(ref.watch(appDatabaseProvider)),
+);
+
+final historyProvider = FutureProvider.family<HistoryData, HistoryPeriod>(
+  (ref, period) =>
+      ref.read(historyRepositoryProvider).loadHistory(period),
+);
+
+final dashboardProvider =
+    AsyncNotifierProvider<DashboardNotifier, DashboardData>(
+      DashboardNotifier.new,
+    );
+
+class DashboardNotifier extends AsyncNotifier<DashboardData> {
+  @override
+  Future<DashboardData> build() {
+    return ref.read(dashboardRepositoryProvider).loadDashboard();
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading<DashboardData>();
+    state = await AsyncValue.guard(
+      () => ref.read(dashboardRepositoryProvider).loadDashboard(),
+    );
+  }
+}
+
+final appThemeModeProvider =
+    AsyncNotifierProvider<AppThemeModeNotifier, AppThemeMode>(
+      AppThemeModeNotifier.new,
+    );
+
+class AppThemeModeNotifier extends AsyncNotifier<AppThemeMode> {
+  @override
+  Future<AppThemeMode> build() {
+    return ref.read(settingsRepositoryProvider).getThemeMode();
+  }
+
+  Future<void> setMode(AppThemeMode mode) async {
+    state = await AsyncValue.guard(() async {
+      await ref.read(settingsRepositoryProvider).setThemeMode(mode);
+      return mode;
+    });
+  }
+}
 
 final onboardingCompletedProvider =
     AsyncNotifierProvider<OnboardingCompletedNotifier, bool>(

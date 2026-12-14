@@ -1,0 +1,1 @@
+enum HistoryPeriod { daily, weekly }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'domain/entities/app_theme_mode.dart';
 import 'presentation/providers/app_providers.dart';
 import 'presentation/router/app_router.dart';
 import 'presentation/theme/app_theme.dart';
@@ -36,12 +37,18 @@ class _DigitraAppState extends ConsumerState<DigitraApp>
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
+    final selectedTheme = ref.watch(appThemeModeProvider).value;
+    final themeMode = switch (selectedTheme) {
+      AppThemeMode.light => ThemeMode.light,
+      AppThemeMode.dark => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
 
     return MaterialApp.router(
       title: 'Digitra',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
     );
